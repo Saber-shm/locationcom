@@ -1,0 +1,706 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Bouno Car | Location de voitures premium</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* CTA-style phone button in navbar */
+.nav-links .nav-cta{
+  display:inline-flex;
+  align-items:center;
+  gap:10px;
+  padding:10px 16px;
+  border-radius:999px;
+  font-weight:700;
+  background: linear-gradient(135deg, var(--gold), var(--gold-soft));
+  color:#000 !important;
+  border: 1px solid rgba(255,255,255,0.08);
+  box-shadow: 0 14px 40px rgba(0,0,0,.35);
+  transition: .25s;
+}
+
+.nav-links .nav-cta:hover{
+  transform: translateY(-2px);
+  box-shadow: 0 18px 55px rgba(0,0,0,.45);
+}
+
+/* keep spacing nice even though .nav-links a has margin-left */
+.nav-links .nav-cta{
+  margin-left: 18px;
+}
+
+/* optional: make normal links a bit tighter so CTA stands out */
+.nav-links a{
+  margin-left: 22px;
+}
+</style>
+
+<style>
+:root {
+  --black: #0a0a0a;
+  --dark: #111111;
+  --gray: #1c1c1c;
+  --gold: #c9a24d;
+  --gold-soft: #f1d48a;
+  --white: #ffffff;
+  --glass: rgba(255,255,255,0.05);
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Poppins', sans-serif; }
+
+body { background: radial-gradient(circle at top, #141414, #000); color: var(--white); overflow-x: hidden; }
+a { text-decoration: none; color: inherit; }
+
+/* NAVBAR */
+header {
+  position: fixed; width: 100%; z-index: 1000;
+  background: rgba(0,0,0,0.6);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid rgba(255,255,255,0.05);
+}
+.nav {
+  max-width: 1200px; margin: auto; padding: 18px 24px;
+  display: flex; justify-content: space-between; align-items: center;
+}
+.logo { font-size: 1.6rem; font-weight: 700; color: var(--gold); }
+.nav-links a { margin-left: 28px; font-size: 0.9rem; color: #ddd; transition: 0.3s; }
+.nav-links a:hover { color: var(--gold); }
+
+/* HERO */
+.hero {
+  min-height: 100vh; display: flex; align-items: center;
+  padding: 140px 24px 80px;
+  background:
+    linear-gradient(to bottom, rgba(0,0,0,0.55), #000),
+    url("{% static 'img/clio-hero.jpg' %}") center/cover no-repeat;
+}
+.hero-content { max-width: 650px; }
+.hero h1 { font-size: clamp(2.2rem, 5vw, 3.6rem); font-weight: 700; line-height: 1.1; margin-bottom: 20px; }
+.hero h1 span { color: var(--gold); }
+.hero p { color: #ccc; font-size: 1rem; margin-bottom: 35px; }
+.hero-buttons { display: flex; gap: 15px; flex-wrap: wrap; }
+
+.btn { padding: 14px 34px; border-radius: 50px; font-weight: 600; transition: 0.3s; display: inline-block; }
+.btn-primary { background: linear-gradient(135deg, var(--gold), var(--gold-soft)); color: #000; }
+.btn-primary:hover { transform: translateY(-3px); }
+.btn-outline { border: 1px solid var(--gold); color: var(--gold); }
+.btn-outline:hover { background: var(--gold); color: #000; }
+
+/* SECTIONS */
+section { padding: 90px 24px; }
+.container { max-width: 1200px; margin: auto; }
+
+.section-title { text-align: center; margin-bottom: 60px; }
+.section-title h2 { font-size: 2.4rem; margin-bottom: 10px; }
+.section-title span { color: var(--gold); }
+.section-title p { color: #aaa; font-size: 0.95rem; }
+
+/* FEATURES */
+.features { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 25px; }
+.feature {
+  background: var(--glass); backdrop-filter: blur(14px);
+  border-radius: 22px; padding: 35px;
+  border: 1px solid rgba(255,255,255,0.08);
+  transition: 0.35s;
+}
+.feature:hover { transform: translateY(-8px); border-color: var(--gold); }
+.feature h3 { color: var(--gold); margin-bottom: 10px; }
+.feature p { color: #ccc; font-size: 0.9rem; }
+
+/* CARS */
+.cars { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 30px; }
+.car {
+  background: var(--glass);
+  border-radius: 24px; overflow: hidden;
+  border: 1px solid rgba(255,255,255,0.08);
+  transition: 0.35s;
+}
+.car:hover { transform: translateY(-10px); border-color: var(--gold); }
+
+.car img { width: 100%; height: 220px; object-fit: cover; }
+.car-content { padding: 25px; }
+.car-content h4 { color: var(--gold); font-size: 1.2rem; }
+.car-content p { font-size: 0.85rem; color: #ccc; margin-top: 6px; }
+
+.car-row { display:flex; gap:10px; margin-top:14px; align-items:center; flex-wrap:wrap; }
+.select {
+  flex: 1; min-width: 160px;
+  padding: 11px 12px;
+  border-radius: 14px;
+  border: 1px solid rgba(255,255,255,0.12);
+  background: rgba(0,0,0,0.35);
+  color: #fff;
+  outline: none;
+  transition: .25s;
+}
+.select:focus{
+  border-color: rgba(201,162,77,.55);
+  box-shadow: 0 0 0 4px rgba(201,162,77,.10);
+}
+.btn-mini{
+  padding: 11px 16px;
+  border-radius: 999px;
+  border: 1px solid rgba(201,162,77,0.45);
+  background: rgba(201,162,77,0.16);
+  color: var(--gold-soft);
+  font-weight: 600;
+  font-size: .88rem;
+  cursor: pointer;
+  transition: .25s;
+  white-space: nowrap;
+}
+.btn-mini:hover{
+  transform: translateY(-2px);
+  background: rgba(201,162,77,0.22);
+}
+
+/* CTA */
+.cta {
+  margin: 40px 24px 100px;
+  background: linear-gradient(135deg, var(--gold), var(--gold-soft));
+  border-radius: 40px;
+  padding: 70px 30px;
+  text-align: center;
+  color: #000;
+}
+.cta h2 { font-size: 2.2rem; margin-bottom: 15px; }
+.cta p { margin-bottom: 25px; }
+
+/* FOOTER */
+footer { padding: 40px 20px; text-align: center; color: #777; font-size: 0.85rem; }
+
+/* ✅ PURE HTML POPUP */
+.modal{
+  display:none;
+  position:fixed;
+  inset:0;
+  background:rgba(0,0,0,.78);
+  z-index:9999;
+  padding:28px;
+}
+.modal:target{ display:block; }
+
+.modal-box{
+  max-width:580px;
+  margin:80px auto;
+  background: rgba(255,255,255,0.06);
+  border:1px solid rgba(255,255,255,0.12);
+  border-radius:26px;
+  padding:22px;
+  backdrop-filter: blur(16px);
+  box-shadow: 0 30px 120px rgba(0,0,0,.55);
+}
+
+.modal-head{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:10px;
+  margin-bottom:10px;
+}
+.modal-head h3{ margin:0; font-size:1.1rem; color:#fff; }
+
+.modal-head a{
+  padding:10px 14px;
+  border-radius:999px;
+  border:1px solid rgba(255,84,84,.45);
+  background: rgba(255,84,84,.12);
+  color:#ffb2b2;
+  font-weight:600;
+}
+
+.muted{ color:#bcbcbc; font-size:.9rem; line-height:1.5; }
+
+.form-input{
+  width:100%;
+  padding:13px 14px;
+  border-radius:16px;
+  border:1px solid rgba(255,255,255,0.12);
+  background: rgba(0,0,0,0.35);
+  color:#fff;
+  outline:none;
+  margin-top:12px;
+  transition:.25s;
+}
+.form-input:focus{
+  border-color: rgba(201,162,77,.55);
+  box-shadow: 0 0 0 4px rgba(201,162,77,.10);
+}
+
+/* ✅ Make file inputs nice */
+.form-input[type="file"]{
+  padding:10px 12px;
+  cursor:pointer;
+}
+.form-input[type="file"]::file-selector-button{
+  border: 1px solid rgba(201,162,77,0.45);
+  background: rgba(201,162,77,0.18);
+  color: var(--gold-soft);
+  padding:10px 14px;
+  border-radius:999px;
+  font-weight:700;
+  cursor:pointer;
+  margin-right:12px;
+  transition:.2s;
+}
+.form-input[type="file"]::file-selector-button:hover{
+  transform: translateY(-1px);
+  background: rgba(201,162,77,0.25);
+}
+
+.form-actions{
+  display:flex;
+  gap:10px;
+  margin-top:16px;
+}
+
+.btn-step{
+  flex:1;
+  text-align:center;
+  padding:12px 16px;
+  border-radius:999px;
+  border:1px solid rgba(201,162,77,.45);
+  background: rgba(201,162,77,.16);
+  color: var(--gold-soft);
+  font-weight:800;
+  cursor:pointer;
+  display:inline-flex;
+  justify-content:center;
+  align-items:center;
+  transition:.25s;
+}
+.btn-step:hover{ transform: translateY(-2px); }
+
+.btn-cancel{
+  border-color: rgba(255,84,84,.45);
+  background: rgba(255,84,84,.12);
+  color:#ffb2b2;
+}
+
+/* ✅ ✅ NEW WIZARD SYSTEM (UNLIMITED CARS) */
+.step-toggle{ display:none; }
+
+.steps .s1,
+.steps .s2{
+  display:none;
+  margin-top:8px;
+}
+
+.wizard .step1:checked ~ .steps .s1{
+  display:block;
+}
+
+.wizard .step2:checked ~ .steps .s2{
+  display:block;
+}
+
+.small-note{
+  margin-top:10px;
+  font-size:.85rem;
+  color:#bcbcbc;
+  border:1px solid rgba(255,255,255,0.08);
+  background: rgba(0,0,0,0.25);
+  padding:10px 12px;
+  border-radius:16px;
+}
+
+/* RESPONSIVE */
+@media (max-width: 768px) {
+  .nav-links { display: none; }
+  .hero { text-align: center; }
+  .hero-content { margin: auto; }
+  .hero-buttons { justify-content: center; }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <div class="nav">
+    <div class="logo">Bouno Car</div>
+    <div class="nav-links">
+      <a href="#">Accueil</a>
+      <a href="#services">Services</a>
+      <a href="#cars">Véhicules</a>
+      <a href="#contact">Contact</a>
+
+      <a href="{%url 'login_page'%}">se connecter</a>
+
+      <a class="nav-cta"
+         href="https://wa.me/212661907055?text=Salam%20Bouno%20Car%2C%20je%20veux%20r%C3%A9server%20une%20voiture."
+         target="_blank" rel="noopener">
+        💬 WhatsApp 0661907055
+      </a>
+    </div>
+  </div>
+</header>
+
+<section class="hero">
+  <div class="hero-content">
+    <h1>L’Excellence de la <span>Location Automobile</span></h1>
+    <p>Découvrez une expérience premium avec Bouno Car. Des véhicules élégants, un service fiable et un confort absolu.</p>
+    <div class="hero-buttons">
+      <a href="#cars" class="btn btn-primary">Voir les véhicules</a>
+      <a href="#cars" class="btn btn-outline">Réserver</a>
+    </div>
+  </div>
+</section>
+
+<section id="services">
+  <div class="container">
+    <div class="section-title">
+      <h2>Pourquoi choisir <span>Bouno Car</span></h2>
+      <p>Une expérience haut de gamme pensée pour vous</p>
+    </div>
+
+    <div class="features">
+      <div class="feature">
+        <h3>Véhicules récents</h3>
+        <p>Flotte moderne, entretenue et prête à vous accompagner.</p>
+      </div>
+      <div class="feature">
+        <h3>Tarifs transparents</h3>
+        <p>Aucune surprise, des prix clairs et compétitifs.</p>
+      </div>
+      <div class="feature">
+        <h3>Assistance 24/7</h3>
+        <p>Un service client toujours disponible.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="cars">
+  <div class="container">
+    <div class="section-title">
+      <h2>Notre <span>Flotte</span></h2>
+      <p>Sélection de véhicules premium</p>
+    </div>
+
+    <div class="cars">
+      {% for g in vehicle_groups %}
+      <div class="car">
+        <img id="car-img-{{ forloop.counter }}"
+             src="{% if g.variants.0.image %}{{ g.variants.0.image }}{% else %}https://via.placeholder.com/700x450?text=No+Image{% endif %}">
+
+        <div class="car-content">
+          <h4>{{ g.make }} {{ g.model }}</h4>
+          <p>
+            {{ g.year }} • <b>{{ g.daily_rate }} MAD/jour</b>
+          </p>
+
+          <p style="margin-top:10px; display:flex; gap:8px; flex-wrap:wrap;">
+            <span style="padding:6px 10px;border-radius:999px;border:1px solid rgba(255,255,255,0.10);background:rgba(255,255,255,0.04);font-size:.78rem;color:#eaeaea;">
+              ⛽ {{ g.gas_type }}
+            </span>
+
+            <span style="padding:6px 10px;border-radius:999px;border:1px solid rgba(255,255,255,0.10);background:rgba(255,255,255,0.04);font-size:.78rem;color:#eaeaea;">
+              ⚙️ {{ g.transmition }}
+            </span>
+          </p>
+
+          <div class="car-row">
+            <select class="select" id="car-color-{{ forloop.counter }}"
+                    onchange="changeCardVariant({{ forloop.counter }})">
+              {% for v in g.variants %}
+                <option value="{{ v.id }}" data-img="{{ v.image }}">
+                  {{ v.color }}
+                </option>
+              {% endfor %}
+            </select>
+
+            <a href="#reserve-{{ forloop.counter }}" class="btn-mini">Réserver</a>
+          </div>
+
+          <p style="margin-top:12px;color:#aaa;font-size:.85rem;">
+            ✅ Confirmation via WhatsApp après demande
+          </p>
+        </div>
+      </div>
+
+      <!-- ✅ POPUP -->
+      <div id="reserve-{{ forloop.counter }}" class="modal">
+        <div class="modal-box">
+          <div class="modal-head">
+            <h3>Réserver — {{ g.make }} {{ g.model }}</h3>
+            <a href="#">✖ Fermer</a>
+          </div>
+
+          <p class="muted">
+            Étape 1: Réservation + prix. Étape 2: Infos client (permis optionnel).
+          </p>
+
+          <form method="POST" action="{% url 'reserve_public_vehicle' %}" enctype="multipart/form-data">
+            {% csrf_token %}
+
+            <div class="wizard">
+
+              <input class="step-toggle step1" type="radio" name="wizard-{{ forloop.counter }}" id="w{{ forloop.counter }}-s1" checked>
+              <input class="step-toggle step2" type="radio" name="wizard-{{ forloop.counter }}" id="w{{ forloop.counter }}-s2">
+
+              <input type="hidden" name="vehicle_id" id="vehicle-id-{{ forloop.counter }}" value="{{ g.variants.0.id }}">
+
+              <div class="steps">
+
+                <!-- ✅ STEP 1 -->
+                <div class="s1">
+                  <select class="form-input"
+                          id="popup-color-{{ forloop.counter }}"
+                          onchange="setPopupVehicle({{ forloop.counter }})">
+                    {% for v in g.variants %}
+                      <option value="{{ v.id }}">{{ v.color }}</option>
+                    {% endfor %}
+                  </select>
+
+                  <input class="form-input" id="start-{{ forloop.counter }}" name="start_date"
+                        placeholder="Date de début (disponible)" required>
+
+                  <input class="form-input" id="end-{{ forloop.counter }}" name="end_date"
+                        placeholder="Date de fin (disponible)" required>
+
+                  <input class="form-input" id="price-{{ forloop.counter }}"
+                        placeholder="Prix total (auto)" readonly>
+
+                  <div class="form-actions">
+                    <label class="btn-step" for="w{{ forloop.counter }}-s2">➡ Suivant</label>
+                    <a href="#" class="btn-step btn-cancel">Annuler</a>
+                  </div>
+                </div>
+
+                <!-- ✅ STEP 2 -->
+                <div class="s2">
+
+                  <input class="form-input" name="name" placeholder="Nom" required>
+                  <input class="form-input" name="last_name" placeholder="Prénom" required>
+                  <input class="form-input" name="phone_number" placeholder="Téléphone (WhatsApp)" required>
+                  <input class="form-input" name="email" placeholder="Email (optionnel)">
+
+                  <div class="small-note">
+                    ✅ <b>Permis optionnel</b> : vous pouvez le déposer plus tard après confirmation WhatsApp.
+                  </div>
+
+                  <input class="form-input" type="file" name="front_pic_of_license" accept="image/*">
+                  <input class="form-input" type="file" name="back_pic_of_license" accept="image/*">
+
+                  <div class="form-actions">
+                    <label class="btn-step" for="w{{ forloop.counter }}-s1">⬅ Retour</label>
+                    <button class="btn-step" type="submit">✅ Envoyer demande</button>
+                  </div>
+
+                </div>
+
+              </div>
+            </div>
+          </form>
+
+        </div>
+      </div>
+
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<style>
+/* ✅ LOCATION + CONTACT STRIP */
+.location-wrap{
+  max-width: 1200px;
+  margin: 0 auto 90px;
+  padding: 0 24px;
+}
+
+.location-card{
+  background: var(--glass);
+  border: 1px solid rgba(255,255,255,0.08);
+  border-radius: 26px;
+  overflow: hidden;
+  backdrop-filter: blur(14px);
+  box-shadow: 0 30px 120px rgba(0,0,0,.45);
+}
+
+.location-head{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:12px;
+  padding: 18px 20px;
+  border-bottom: 1px solid rgba(255,255,255,0.06);
+}
+
+.location-title{
+  margin:0;
+  font-size: 1.1rem;
+  color: var(--gold-soft);
+  font-weight: 700;
+}
+
+.location-actions{
+  display:flex;
+  gap:10px;
+  flex-wrap:wrap;
+  justify-content:flex-end;
+}
+
+.contact-pill{
+  display:inline-flex;
+  align-items:center;
+  gap:10px;
+  padding: 10px 14px;
+  border-radius: 999px;
+  border: 1px solid rgba(201,162,77,0.35);
+  background: rgba(201,162,77,0.12);
+  color: var(--gold-soft);
+  font-weight: 700;
+  font-size: .9rem;
+  transition: .2s;
+}
+
+.contact-pill:hover{
+  transform: translateY(-2px);
+  background: rgba(201,162,77,0.20);
+}
+
+.map-frame{
+  width: 100%;
+  height: 420px;
+  border: 0;
+  display:block;
+}
+
+@media (max-width: 768px){
+  .map-frame{ height: 360px; }
+}
+</style>
+
+<div class="location-wrap" id="localisation">
+  <div class="location-card">
+    <div class="location-head">
+      <h3 class="location-title">📍 Localisation</h3>
+
+      <div class="location-actions">
+        <a class="contact-pill" href="https://wa.me/212661907055?text=Salam%20Bouno%20Car%2C%20je%20veux%20r%C3%A9server%20une%20voiture.">📞 0661907055</a>
+
+        <a class="contact-pill"
+           href="https://maps.app.goo.gl/u69sHPgQg2ntmpRj8"
+           target="_blank" rel="noopener">
+          🗺️ Ouvrir sur Maps
+        </a>
+      </div>
+    </div>
+
+    <iframe
+      src="https://www.google.com/maps?q=33.5525936,-7.6811301&z=17&hl=fr&output=embed"
+      width="100%"
+      height="320"
+      style="border:0;border-radius:24px;"
+      loading="lazy"
+      referrerpolicy="no-referrer-when-downgrade">
+    </iframe>
+  </div>
+</div>
+
+<div class="cta" id="contact">
+  <h2>Prêt à conduire l’exception ?</h2>
+  <p>Réservez dès maintenant avec Bouno Car</p>
+  <a href="#cars" class="btn btn-primary">Réserver maintenant</a>
+</div>
+
+<footer>© 2026 Bouno Car — Tous droits réservés</footer>
+
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
+<script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+
+<script>
+const availabilityMap = {{ availability_map_json|safe }};
+
+const dailyRateMap = {
+  {% for g in vehicle_groups %}
+    "{{ forloop.counter }}": {{ g.daily_rate }},
+  {% endfor %}
+};
+
+function changeCardVariant(index){
+  const sel = document.getElementById("car-color-" + index);
+  const opt = sel.options[sel.selectedIndex];
+  const img = opt.getAttribute("data-img");
+  if(img){
+    document.getElementById("car-img-" + index).src = img;
+  }
+}
+
+function updatePrice(index){
+  const s = document.getElementById("start-" + index).value;
+  const e = document.getElementById("end-" + index).value;
+  if(!s || !e) return;
+
+  const start = new Date(s);
+  const end = new Date(e);
+
+  if(isNaN(start) || isNaN(end)) return;
+
+  const diff = end - start;
+  if(diff <= 0) return;
+
+  const days = Math.ceil(diff / (1000 * 60 * 60 * 24));
+  const daily = dailyRateMap[String(index)] || 0;
+  const total = days * daily;
+
+  document.getElementById("price-" + index).value =
+    total + " MAD (" + days + " jour(s))";
+}
+
+const flatpickrInstances = {};
+
+function setupCalendars(index, vehicleId){
+  const disabledRanges = availabilityMap[String(vehicleId)] || [];
+
+  if(flatpickrInstances[index]){
+    if(flatpickrInstances[index].start) flatpickrInstances[index].start.destroy();
+    if(flatpickrInstances[index].end) flatpickrInstances[index].end.destroy();
+  }
+
+  flatpickrInstances[index] = {};
+
+  flatpickrInstances[index].start = flatpickr("#start-" + index, {
+    enableTime: true,
+    time_24hr: true,
+    dateFormat: "Y-m-d\\TH:i",
+    minDate: "today",
+    disable: disabledRanges,
+    onChange: function(){ updatePrice(index); }
+  });
+
+  flatpickrInstances[index].end = flatpickr("#end-" + index, {
+    enableTime: true,
+    time_24hr: true,
+    dateFormat: "Y-m-d\\TH:i",
+    minDate: "today",
+    disable: disabledRanges,
+    onChange: function(){ updatePrice(index); }
+  });
+}
+
+function setPopupVehicle(index){
+  const vehicleId = document.getElementById("popup-color-" + index).value;
+
+  document.getElementById("vehicle-id-" + index).value = vehicleId;
+
+  setupCalendars(index, vehicleId);
+
+  document.getElementById("start-" + index).value = "";
+  document.getElementById("end-" + index).value = "";
+  document.getElementById("price-" + index).value = "";
+}
+
+{% for g in vehicle_groups %}
+setupCalendars({{ forloop.counter }}, "{{ g.variants.0.id }}");
+{% endfor %}
+</script>
+
+</body>
+</html>

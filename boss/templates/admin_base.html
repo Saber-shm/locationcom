@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<title>Bouno Car | Admin</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+<style>
+:root{
+  --bg:#0b0b0b;
+  --nav:#111;
+  --panel:#161616;
+  --stroke:rgba(255,255,255,.08);
+  --gold:#c9a24d;
+  --gold-soft:#f1d48a;
+  --text:#fff;
+  --muted:#b7b7b7;
+}
+
+*{box-sizing:border-box}
+body{
+  margin:0;
+  background:var(--bg);
+  color:var(--text);
+  font-family:Poppins,system-ui;
+}
+
+/* NAVBAR */
+.navbar{
+  background:var(--nav);
+  border-bottom:1px solid var(--stroke);
+  padding:16px 26px;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  flex-wrap:wrap;
+}
+
+.brand{
+  font-size:1.4rem;
+  font-weight:700;
+  color:var(--gold);
+}
+
+.nav-links{
+  display:flex;
+  gap:18px;
+  flex-wrap:wrap;
+}
+
+.nav-links a{
+  color:#d6d6d6;
+  text-decoration:none;
+  font-size:.92rem;
+  padding:8px 12px;
+  border-radius:999px;
+}
+
+.nav-links a:hover{
+  background:rgba(201,162,77,.12);
+  color:var(--gold-soft);
+}
+
+.nav-links a.active{
+  background:rgba(201,162,77,.2);
+  color:var(--gold-soft);
+  border:1px solid rgba(201,162,77,.35);
+}
+
+/* PAGE */
+.container{
+  max-width:1300px;
+  margin:auto;
+  padding:26px;
+}
+
+.page-title{
+  margin-bottom:20px;
+}
+
+.page-title h1{
+  margin:0;
+  font-size:1.5rem;
+}
+
+.page-title p{
+  margin:6px 0 0;
+  color:var(--muted);
+  font-size:.9rem;
+}
+
+/* CARDS */
+.card{
+  background:var(--panel);
+  border:1px solid var(--stroke);
+  border-radius:18px;
+  padding:18px;
+}
+
+/* MOBILE */
+@media(max-width:700px){
+  .nav-links{
+    width:100%;
+    justify-content:space-between;
+    margin-top:12px;
+  }
+}
+</style>
+</head>
+<body>
+
+<!-- NAVBAR -->
+<div class="navbar">
+  <div class="brand">Bouno Car</div>
+
+  <div class="nav-links">
+    <a href="{% url 'boss_homepage' %}"
+       class="{% if request.resolver_match.url_name == 'boss_homepage' %}active{% endif %}">
+      Dashboard
+    </a>
+    <a href="{% url 'admin_flotte' %}"
+       class="{% if request.resolver_match.url_name == 'admin_flotte' %}active{% endif %}">
+      Flotte
+    </a>
+    <a href="{% url 'admin_clients' %}"
+       class="{% if request.resolver_match.url_name == 'admin_clients' %}active{% endif %}">
+      Clients
+    </a>
+    <a href="{% url 'admin_reservations' %}"
+       class="{% if request.resolver_match.url_name == 'admin_reservations' %}active{% endif %}">
+      Réservations
+    </a>
+	<a href="{% url 'admin_maintenance' %}"
+       class="{% if request.resolver_match.url_name == 'admin_maintenance' %}active{% endif %}">
+      Maintenance
+    </a>
+	<a href="{% url 'admin_alerts' %}"
+       class="{% if request.resolver_match.url_name == 'admin_alerts' %}active{% endif %}">
+      Alerts
+    </a>
+	<a href="{% url 'logout' %}"
+       class="{% if request.resolver_match.url_name == 'logout' %}active{% endif %}">
+      Se deconnecté
+    </a>
+  </div>
+</div>
+
+<!-- CONTENT -->
+<div class="container">
+  {% block content %}{% endblock %}
+</div>
+
+</body>
+</html>

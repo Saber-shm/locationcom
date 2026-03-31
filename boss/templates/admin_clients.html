@@ -1,0 +1,369 @@
+{% extends "admin_base.html" %}
+{% block content %}
+{% if messages %}
+  <div style="margin-bottom:16px;">
+    {% for message in messages %}
+      <div style="
+        padding:12px 14px;
+        border-radius:14px;
+        margin-bottom:10px;
+        font-size:.85rem;
+        border:1px solid
+          {% if message.tags == 'error' %}rgba(255,84,84,.4)
+          {% elif message.tags == 'success' %}rgba(41,212,125,.4)
+          {% else %}rgba(201,162,77,.4){% endif %};
+        background:
+          {% if message.tags == 'error' %}rgba(255,84,84,.12)
+          {% elif message.tags == 'success' %}rgba(41,212,125,.12)
+          {% else %}rgba(201,162,77,.12){% endif %};
+        color:
+          {% if message.tags == 'error' %}#ffb2b2
+          {% elif message.tags == 'success' %}#9ff0c3
+          {% else %}#f1d48a{% endif %};
+      ">
+        {{ message }}
+      </div>
+    {% endfor %}
+  </div>
+{% endif %}
+<style>
+:root{
+  --panel: rgba(255,255,255,0.06);
+  --stroke: rgba(255,255,255,0.08);
+  --gold:#c9a24d;
+  --gold2:#f1d48a;
+  --muted:#b7b7b7;
+}
+
+.page-title{
+  display:flex;
+  justify-content:space-between;
+  align-items:flex-end;
+  gap:12px;
+  margin-bottom:20px;
+}
+
+.page-title h1{margin:0;font-size:1.6rem;}
+.page-title p{margin:6px 0 0;color:var(--muted);}
+
+.pill{
+  padding:6px 14px;
+  border-radius:999px;
+  border:1px solid rgba(201,162,77,.35);
+  background:rgba(201,162,77,.12);
+  color:var(--gold2);
+  font-size:.8rem;
+  cursor:pointer;
+}
+
+.search{
+  width:100%;
+  padding:12px 14px;
+  border-radius:14px;
+  border:1px solid rgba(255,255,255,.15);
+  background:rgba(0,0,0,.45);
+  color:#fff;
+  margin-bottom:20px;
+}
+
+.clients-grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fill,minmax(280px,1fr));
+  gap:18px;
+}
+
+.client-card{
+  background:var(--panel);
+  border:1px solid var(--stroke);
+  border-radius:18px;
+  padding:16px;
+  display:flex;
+  flex-direction:column;
+  gap:10px;
+}
+
+.client-name{font-weight:600;}
+.client-meta{font-size:.85rem;color:var(--muted);}
+
+.actions{
+  display:flex;
+  gap:10px;
+  margin-top:auto;
+}
+
+.btn{
+  flex:1;
+  padding:8px;
+  border-radius:999px;
+  font-size:.75rem;
+  border:1px solid var(--stroke);
+  background:rgba(255,255,255,.04);
+  color:#fff;
+  cursor:pointer;
+}
+
+.btn.primary{
+  border-color:rgba(201,162,77,.4);
+  background:rgba(201,162,77,.15);
+  color:var(--gold2);
+}
+
+.btn.danger{
+  border-color:rgba(255,84,84,.4);
+  background:rgba(255,84,84,.12);
+  color:#ffb2b2;
+}
+
+/* MODALS */
+.modal{
+  display:none;
+  position:fixed;
+  inset:0;
+  background:rgba(0,0,0,.75);
+  z-index:999;
+}
+
+.modal-content{
+  max-width:650px;
+  margin:60px auto;
+  background:rgba(255,255,255,.07);
+  backdrop-filter:blur(16px);
+  border-radius:22px;
+  padding:24px;
+}
+
+.input{
+  width:100%;
+  padding:10px 12px;
+  border-radius:12px;
+  border:1px solid rgba(255,255,255,.15);
+  background:rgba(0,0,0,.4);
+  color:#fff;
+  margin-bottom:10px;
+}
+</style>
+
+<div class="page-title">
+  <div>
+    <h1>Clients</h1>
+    <p>Gestion et historique</p>
+  </div>
+
+  <button class="pill" onclick="openAddClient()">➕ Ajouter un client</button>
+</div>
+
+<input class="search" placeholder="🔍 Rechercher un client…" onkeyup="filterClients(this.value)">
+
+<div class="clients-grid">
+{% for client in clients %}
+  <div class="client-card"
+       data-client="{{ client.name }} {{ client.last_name }} {{ client.email }} {{ client.phone_number }}">
+
+    <div class="client-name">{{ client.name }} {{ client.last_name }}</div>
+
+    <div class="client-meta">
+      📧 {{ client.email }}<br>
+      📞 {{ client.phone_number }}<br>
+      📑 Réservations : {{ client.reservation_set.count }}
+    </div>
+
+    <div class="actions">
+
+      <!-- HISTORIQUE -->
+      <button class="btn primary"
+        onclick="openHistory(
+          '{{ client.name }} {{ client.last_name }}',
+          `{% for r in client.reservation_set.all %}
+            <div style='margin-bottom:10px'>
+              🚗 {{ r.vehicle.make }} {{ r.vehicle.model }}<br>
+              📅 {{ r.start_date }} → {{ r.end_date }}<br>
+              💰 {{ r.total_price }} MAD<br>
+              🏷 {{ r.status }}
+            </div>
+          {% empty %}
+            <p>Aucune réservation.</p>
+          {% endfor %}`
+        )">
+        Historique
+      </button>
+
+      <!-- ✅ PERMIS (UPDATED: add client id) -->
+      <button class="btn"
+        onclick="openLicence(
+          '{{ client.name }} {{ client.last_name }}',
+          '{% if client.front_pic_of_license %}{{ client.front_pic_of_license.url }}{% endif %}',
+          '{% if client.back_pic_of_license %}{{ client.back_pic_of_license.url }}{% endif %}',
+          {{ client.id }}
+        )">
+        🪪 Permis
+      </button>
+
+      <!-- DELETE -->
+      <form method="post" action="{% url 'delete_client' client.id %}">
+        {% csrf_token %}
+        <button class="btn danger">Supprimer</button>
+      </form>
+
+    </div>
+  </div>
+{% endfor %}
+</div>
+
+<!-- HISTORY MODAL -->
+<div class="modal" id="historyModal">
+  <div class="modal-content">
+    <h2 id="historyTitle"></h2>
+    <div id="historyBody"></div>
+    <button class="btn danger" onclick="closeHistory()">Fermer</button>
+  </div>
+</div>
+
+<!-- ✅ LICENCE MODAL (UPDATED: upload form inside popup) -->
+<div class="modal" id="licenceModal">
+  <div class="modal-content">
+    <h2 id="licenceTitle"></h2>
+
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:14px;">
+      <div>
+        <p class="client-meta">Recto</p>
+        <img id="licenceFront" style="width:100%;border-radius:14px;display:none;">
+        <div id="frontMissing" class="client-meta" style="color:#ffb2b2;display:none;">❌ Recto manquant</div>
+      </div>
+
+      <div>
+        <p class="client-meta">Verso</p>
+        <img id="licenceBack" style="width:100%;border-radius:14px;display:none;">
+        <div id="backMissing" class="client-meta" style="color:#ffb2b2;display:none;">❌ Verso manquant</div>
+      </div>
+    </div>
+
+    <!-- ✅ shows only if missing -->
+    <div id="licenceUploadBox" style="display:none;margin-top:16px;">
+      <div class="client-meta" style="margin-bottom:10px;">
+        📤 Ajouter / Mettre à jour les photos du permis
+      </div>
+
+      <form method="POST" id="licenceUploadForm" enctype="multipart/form-data">
+        {% csrf_token %}
+        <input class="input" type="file" name="front_pic_of_license" id="frontInput" accept="image/*">
+        <input class="input" type="file" name="back_pic_of_license" id="backInput" accept="image/*">
+
+        <div style="display:flex;gap:10px;margin-top:10px;">
+          <button class="btn primary" type="submit">✅ Enregistrer</button>
+          <button class="btn danger" type="button" onclick="closeLicence()">Annuler</button>
+        </div>
+      </form>
+    </div>
+
+    <button class="btn danger" style="margin-top:18px" onclick="closeLicence()">Fermer</button>
+  </div>
+</div>
+
+<!-- ADD CLIENT MODAL -->
+<div class="modal" id="addClientModal">
+  <div class="modal-content">
+    <h2>Ajouter un client</h2>
+
+    <form method="POST" action="{% url 'add_client' %}" enctype="multipart/form-data">
+      {% csrf_token %}
+      <input class="input" name="name" placeholder="Nom" required>
+      <input class="input" name="last_name" placeholder="Prénom" required>
+      <input class="input" name="email" placeholder="Email" required>
+      <input class="input" name="phone_number" placeholder="Téléphone" required>
+      <input class="input" type="file" name="front_pic_of_license" required>
+      <input class="input" type="file" name="back_pic_of_license" required>
+
+      <div style="display:flex;gap:10px;margin-top:10px;">
+        <button class="btn primary">Ajouter</button>
+        <button type="button" class="btn danger" onclick="closeAddClient()">Annuler</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script>
+const LICENSE_UPDATE_URL_TEMPLATE = "{% url 'update_client_license' 0 %}";
+
+function filterClients(q){
+  q=q.toLowerCase();
+  document.querySelectorAll(".client-card").forEach(c=>{
+    c.style.display=c.dataset.client.toLowerCase().includes(q)?"flex":"none";
+  });
+}
+
+function openHistory(title,html){
+  document.getElementById("historyTitle").innerText=title;
+  document.getElementById("historyBody").innerHTML=html;
+  document.getElementById("historyModal").style.display="block";
+}
+function closeHistory(){
+  document.getElementById("historyModal").style.display="none";
+}
+
+function openAddClient(){
+  document.getElementById("addClientModal").style.display="block";
+}
+function closeAddClient(){
+  document.getElementById("addClientModal").style.display="none";
+}
+
+/* ✅ UPDATED: show upload form if missing */
+function openLicence(name, front, back, clientId){
+  document.getElementById("licenceTitle").innerText="Permis – "+name;
+
+  const frontImg = document.getElementById("licenceFront");
+  const backImg  = document.getElementById("licenceBack");
+  const frontMissing = document.getElementById("frontMissing");
+  const backMissing  = document.getElementById("backMissing");
+
+  const uploadBox = document.getElementById("licenceUploadBox");
+  const uploadForm = document.getElementById("licenceUploadForm");
+
+  const frontInput = document.getElementById("frontInput");
+  const backInput  = document.getElementById("backInput");
+
+  // ✅ set form action dynamically
+  uploadForm.action = LICENSE_UPDATE_URL_TEMPLATE.replace("0", clientId);
+
+  // ✅ front
+  if(front){
+    frontImg.src = front;
+    frontImg.style.display = "block";
+    frontMissing.style.display = "none";
+    frontInput.required = false;
+  }else{
+    frontImg.src = "";
+    frontImg.style.display = "none";
+    frontMissing.style.display = "block";
+    frontInput.required = true;
+  }
+
+  // ✅ back
+  if(back){
+    backImg.src = back;
+    backImg.style.display = "block";
+    backMissing.style.display = "none";
+    backInput.required = false;
+  }else{
+    backImg.src = "";
+    backImg.style.display = "none";
+    backMissing.style.display = "block";
+    backInput.required = true;
+  }
+
+  // ✅ show upload box if any missing
+  if(!front || !back){
+    uploadBox.style.display = "block";
+  }else{
+    uploadBox.style.display = "none";
+  }
+
+  document.getElementById("licenceModal").style.display="block";
+}
+
+function closeLicence(){
+  document.getElementById("licenceModal").style.display="none";
+}
+</script>
+
+{% endblock %}

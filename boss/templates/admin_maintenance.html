@@ -1,0 +1,331 @@
+{% extends "admin_base.html" %}
+{% block content %}
+
+{% if messages %}
+  <div style="margin-bottom:16px;">
+    {% for message in messages %}
+      <div style="
+        padding:12px 14px;
+        border-radius:14px;
+        margin-bottom:10px;
+        font-size:.85rem;
+        border:1px solid
+          {% if message.tags == 'error' %}rgba(255,84,84,.4)
+          {% elif message.tags == 'success' %}rgba(41,212,125,.4)
+          {% else %}rgba(201,162,77,.4){% endif %};
+        background:
+          {% if message.tags == 'error' %}rgba(255,84,84,.12)
+          {% elif message.tags == 'success' %}rgba(41,212,125,.12)
+          {% else %}rgba(201,162,77,.12){% endif %};
+        color:
+          {% if message.tags == 'error' %}#ffb2b2
+          {% elif message.tags == 'success' %}#9ff0c3
+          {% else %}#f1d48a{% endif %};
+      ">
+        {{ message }}
+      </div>
+    {% endfor %}
+  </div>
+{% endif %}
+<style>
+  :root{
+    --panel: rgba(255,255,255,0.06);
+    --stroke: rgba(255,255,255,0.08);
+    --gold:#c9a24d;
+    --gold2:#f1d48a;
+    --muted:#b7b7b7;
+  }
+
+  .page-title{
+    display:flex;
+    justify-content:space-between;
+    align-items:flex-end;
+    flex-wrap:wrap;
+    gap:12px;
+    margin-bottom:22px;
+  }
+
+  .page-title h1{margin:0;font-size:1.6rem;}
+  .page-title p{margin:6px 0 0;color:var(--muted);}
+
+  .grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fill,minmax(320px,1fr));
+    gap:18px;
+  }
+
+  .card{
+    background:var(--panel);
+    border:1px solid var(--stroke);
+    border-radius:18px;
+    overflow:hidden;
+    box-shadow:0 20px 60px rgba(0,0,0,.35);
+  }
+
+  .card-head{
+    padding:14px 16px;
+    border-bottom:1px solid rgba(255,255,255,0.06);
+    display:flex;
+    justify-content:space-between;
+    align-items:flex-start;
+    gap:10px;
+  }
+
+  .title{
+    font-weight:700;
+    margin:0;
+    font-size:1.02rem;
+  }
+
+  .sub{
+    margin-top:6px;
+    color:var(--muted);
+    font-size:.85rem;
+  }
+
+  .card-body{
+    padding:14px 16px 16px;
+    display:flex;
+    flex-direction:column;
+    gap:10px;
+  }
+
+  .row{
+    display:flex;
+    justify-content:space-between;
+    gap:10px;
+    font-size:.85rem;
+    color:#eee;
+  }
+
+  .muted{color:var(--muted);}
+
+  .badge{
+    display:inline-flex;
+    padding:5px 10px;
+    border-radius:999px;
+    font-size:.72rem;
+    border:1px solid rgba(255,255,255,0.10);
+    background:rgba(255,255,255,0.04);
+  }
+
+  .badge.ok{
+    border-color:rgba(41,212,125,.35);
+    background:rgba(41,212,125,.10);
+    color:#9ff0c3;
+  }
+
+  .badge.warn{
+    border-color:rgba(255,180,70,.35);
+    background:rgba(255,180,70,.10);
+    color:#ffd59a;
+  }
+
+  .badge.urgent{
+    border-color:rgba(255,84,84,.40);
+    background:rgba(255,84,84,.12);
+    color:#ffb2b2;
+  }
+
+  .btn{
+    display:inline-flex;
+    justify-content:center;
+    align-items:center;
+    padding:8px 12px;
+    border-radius:999px;
+    font-size:.78rem;
+    cursor:pointer;
+    border:1px solid var(--stroke);
+    background:rgba(255,255,255,0.04);
+    color:#fff;
+    text-decoration:none;
+  }
+
+  .btn.primary{
+    border-color:rgba(201,162,77,.4);
+    background:rgba(201,162,77,.15);
+    color:var(--gold2);
+  }
+
+  .btn.danger{
+    border-color:rgba(255,84,84,.4);
+    background:rgba(255,84,84,.12);
+    color:#ffb2b2;
+  }
+
+  /* ✅ PURE HTML POPUP USING :target */
+  .modal{
+    display:none;
+    position:fixed;
+    inset:0;
+    background:rgba(0,0,0,.78);
+    z-index:999;
+    padding:28px;
+  }
+  .modal:target{display:block;}
+
+  .modal-box{
+    max-width:700px;
+    margin:40px auto;
+    background:rgba(255,255,255,.06);
+    border:1px solid rgba(255,255,255,.12);
+    border-radius:22px;
+    padding:20px;
+    backdrop-filter: blur(16px);
+  }
+
+  .modal-head{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    gap:10px;
+    margin-bottom:14px;
+  }
+
+  .modal-head h2{margin:0;font-size:1.1rem;}
+
+  .input{
+    width:100%;
+    padding:10px 12px;
+    border-radius:12px;
+    border:1px solid rgba(255,255,255,.15);
+    background:rgba(0,0,0,.40);
+    color:#fff;
+    font-size:.85rem;
+  }
+
+  .label{
+    font-size:.78rem;
+    color:var(--muted);
+    margin-bottom:6px;
+  }
+
+  .section{
+    border:1px solid rgba(255,255,255,.08);
+    background:rgba(0,0,0,.22);
+    border-radius:16px;
+    padding:14px;
+    margin-bottom:12px;
+  }
+</style>
+
+<div class="page-title">
+  <div>
+    <h1>Maintenance</h1>
+    <p>Modifier assurance, visite, vignette et vidange pour chaque véhicule</p>
+  </div>
+
+  <div style="display:flex;gap:10px;flex-wrap:wrap;">
+    <a href="{% url 'admin_alerts' %}" class="btn primary">🔔 Voir alertes</a>
+    <a href="{% url 'boss_homepage' %}" class="btn">← Dashboard</a>
+  </div>
+</div>
+
+<div class="grid">
+  {% for v in vehicles %}
+    <div class="card">
+      <div class="card-head">
+        <div>
+          <p class="title">{{ v.make }} {{ v.model }}</p>
+          <div class="sub">{{ v.registration_number }} • {{ v.year }} • {{ v.color|default:"—" }}</div>
+          <div class="sub">📍 Kilométrage: {{ v.mileage }} km</div>
+        </div>
+
+        <a class="btn primary" href="#edit-{{ v.id }}">✏️ Modifier</a>
+      </div>
+
+      <div class="card-body">
+        <div class="row">
+          <span>🛡️ Assurance</span>
+          <span class="muted">
+            {% if v.insurance_end %}
+              {{ v.insurance_end|date:"d/m/Y" }}
+            {% else %}
+              —
+            {% endif %}
+          </span>
+        </div>
+
+        <div class="row">
+          <span>🔧 Visite</span>
+          <span class="muted">
+            {% if v.visite_end %}
+              {{ v.visite_end|date:"d/m/Y" }}
+            {% else %}
+              —
+            {% endif %}
+          </span>
+        </div>
+
+        <div class="row">
+          <span>🏷️ Vignette</span>
+          <span class="muted">
+            {% if v.vignette_end %}
+              {{ v.vignette_end|date:"d/m/Y" }}
+            {% else %}
+              —
+            {% endif %}
+          </span>
+        </div>
+
+        <div class="row">
+          <span>🛢️ Vidange</span>
+          <span class="muted">{{ v.vidange_km_left }} km restant</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- ✅ POPUP EDIT (HTML ONLY) -->
+    <div id="edit-{{ v.id }}" class="modal">
+      <div class="modal-box">
+        <div class="modal-head">
+          <h2>Maintenance — {{ v.make }} {{ v.model }} ({{ v.registration_number }})</h2>
+          <a href="#" class="btn danger">✖ Fermer</a>
+        </div>
+
+        <form method="POST" action="{% url 'update_maintenance' v.id %}">
+          {% csrf_token %}
+
+          <div class="section">
+            <div class="label">🛡️ Assurance — Date début</div>
+            <input type="date" class="input" name="insurance_start_date" value="{{ v.m.insurance_start_date|date:'Y-m-d' }}">
+
+            <div class="label" style="margin-top:10px;">Durée</div>
+            <select class="input" name="insurance_duration">
+              <option value="">—</option>
+              <option value="3m" {% if v.m.insurance_duration == "3m" %}selected{% endif %}>3 mois</option>
+              <option value="6m" {% if v.m.insurance_duration == "6m" %}selected{% endif %}>6 mois</option>
+              <option value="1y" {% if v.m.insurance_duration == "1y" %}selected{% endif %}>1 an</option>
+            </select>
+          </div>
+
+          <div class="section">
+            <div class="label">🔧 Visite technique — Date début (1 an)</div>
+            <input type="date" class="input" name="visite_start_date" value="{{ v.m.visite_start_date|date:'Y-m-d' }}">
+          </div>
+
+          <div class="section">
+            <div class="label">🏷️ Vignette — Date début (1 an)</div>
+            <input type="date" class="input" name="vignette_start_date" value="{{ v.m.vignette_start_date|date:'Y-m-d' }}">
+          </div>
+
+          <div class="section">
+            <div class="label">🛢️ Vidange — Dernier kilométrage vidange</div>
+            <input type="number" class="input" name="last_vidange_mileage" value="{{ v.m.last_vidange_mileage }}">
+
+            <div class="label" style="margin-top:10px;">Intervalle (km)</div>
+            <input type="number" class="input" name="vidange_interval_km" value="{{ v.m.vidange_interval_km }}">
+          </div>
+
+          <div style="display:flex; gap:10px; margin-top:14px;">
+            <button class="btn primary" type="submit">✅ Enregistrer</button>
+            <a href="#" class="btn danger">Annuler</a>
+          </div>
+        </form>
+      </div>
+    </div>
+
+  {% endfor %}
+</div>
+
+{% endblock %}

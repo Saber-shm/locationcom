@@ -1,0 +1,288 @@
+{% extends "admin_base.html" %}
+{% block content %}
+{% if messages %}
+  <div style="margin-bottom:16px;">
+    {% for message in messages %}
+      <div style="
+        padding:12px 14px;
+        border-radius:14px;
+        margin-bottom:10px;
+        font-size:.85rem;
+        border:1px solid
+          {% if message.tags == 'error' %}rgba(255,84,84,.4)
+          {% elif message.tags == 'success' %}rgba(41,212,125,.4)
+          {% else %}rgba(201,162,77,.4){% endif %};
+        background:
+          {% if message.tags == 'error' %}rgba(255,84,84,.12)
+          {% elif message.tags == 'success' %}rgba(41,212,125,.12)
+          {% else %}rgba(201,162,77,.12){% endif %};
+        color:
+          {% if message.tags == 'error' %}#ffb2b2
+          {% elif message.tags == 'success' %}#9ff0c3
+          {% else %}#f1d48a{% endif %};
+      ">
+        {{ message }}
+      </div>
+    {% endfor %}
+  </div>
+{% endif %}
+<style>
+  :root{
+    --panel: rgba(255,255,255,0.06);
+    --stroke: rgba(255,255,255,0.08);
+    --gold:#c9a24d;
+    --gold2:#f1d48a;
+    --muted:#b7b7b7;
+  }
+
+  .page-title{
+    display:flex;
+    justify-content:space-between;
+    align-items:flex-end;
+    flex-wrap:wrap;
+    gap:12px;
+    margin-bottom:22px;
+  }
+
+  .page-title h1{margin:0;font-size:1.6rem;}
+  .page-title p{margin:6px 0 0;color:var(--muted);}
+
+  .panel{
+    background:var(--panel);
+    border:1px solid var(--stroke);
+    border-radius:18px;
+    overflow:hidden;
+    box-shadow:0 20px 60px rgba(0,0,0,.35);
+    margin-bottom:18px;
+  }
+
+  .panel-head{
+    padding:14px 16px;
+    border-bottom:1px solid rgba(255,255,255,0.06);
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    gap:10px;
+  }
+
+  .panel-head h2{margin:0;font-size:1.05rem;}
+  .panel-body{padding:12px 16px 16px;}
+
+  table{
+    width:100%;
+    border-collapse:collapse;
+  }
+  th,td{
+    padding:12px 10px;
+    border-bottom:1px solid rgba(255,255,255,0.06);
+    font-size:.88rem;
+    text-align:left;
+  }
+  th{color:#ddd;font-size:.78rem;text-transform:uppercase;letter-spacing:.3px;}
+  td{color:#f0f0f0;}
+
+  .badge{
+    display:inline-flex;
+    padding:5px 10px;
+    border-radius:999px;
+    font-size:.72rem;
+    border:1px solid rgba(255,255,255,0.10);
+    background:rgba(255,255,255,0.04);
+  }
+
+  .badge.warn{
+    border-color:rgba(255,180,70,.35);
+    background:rgba(255,180,70,.10);
+    color:#ffd59a;
+  }
+  .badge.urgent{
+    border-color:rgba(255,84,84,.40);
+    background:rgba(255,84,84,.12);
+    color:#ffb2b2;
+  }
+  .badge.ok{
+    border-color:rgba(41,212,125,.35);
+    background:rgba(41,212,125,.10);
+    color:#9ff0c3;
+  }
+
+  .btn{
+    display:inline-flex;
+    justify-content:center;
+    align-items:center;
+    padding:7px 12px;
+    border-radius:999px;
+    font-size:.78rem;
+    cursor:pointer;
+    border:1px solid var(--stroke);
+    background:rgba(255,255,255,0.04);
+    color:#fff;
+    text-decoration:none;
+  }
+
+  .btn.primary{
+    border-color:rgba(201,162,77,.4);
+    background:rgba(201,162,77,.15);
+    color:var(--gold2);
+  }
+  .btn.success{
+    border-color:rgba(41,212,125,.35);
+    background:rgba(41,212,125,.10);
+    color:#9ff0c3;
+  }
+  .btn.danger{
+    border-color:rgba(255,84,84,.40);
+    background:rgba(255,84,84,.12);
+    color:#ffb2b2;
+  }
+
+  /* ✅ PURE HTML POPUP */
+  .modal{
+    display:none;
+    position:fixed;
+    inset:0;
+    background:rgba(0,0,0,.78);
+    z-index:999;
+    padding:28px;
+  }
+  .modal:target{display:block;}
+
+  .modal-box{
+    max-width:520px;
+    margin:70px auto;
+    background:rgba(255,255,255,.06);
+    border:1px solid rgba(255,255,255,.12);
+    border-radius:22px;
+    padding:20px;
+    backdrop-filter: blur(16px);
+  }
+
+  .modal-head{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    gap:10px;
+    margin-bottom:12px;
+  }
+
+  .modal-head h3{margin:0;font-size:1.05rem;}
+  .muted{color:var(--muted);font-size:.85rem;}
+</style>
+
+<div class="page-title">
+  <div>
+    <h1>Alertes</h1>
+    <p>Suivi maintenance — marquer “effectuée” quand c’est traité</p>
+  </div>
+
+  <div style="display:flex;gap:10px;flex-wrap:wrap;">
+    <a href="{% url 'admin_maintenance' %}" class="btn primary">🛠️ Maintenance</a>
+    <a href="{% url 'boss_homepage' %}" class="btn">← Dashboard</a>
+  </div>
+</div>
+
+<!-- PENDING ALERTS -->
+<div class="panel">
+  <div class="panel-head">
+    <h2>🔔 Alertes en attente</h2>
+    <span class="muted">{{ alerts_pending|length }} alerte(s)</span>
+  </div>
+
+  <div class="panel-body">
+    <table>
+      <thead>
+        <tr>
+          <th>Véhicule</th>
+          <th>Type</th>
+          <th>Date</th>
+          <th>Urgence</th>
+          <th>Action</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for a in alerts_pending %}
+          <tr>
+            <td>{{ a.vehicle.make }} {{ a.vehicle.model }} <span class="muted">({{ a.vehicle.registration_number }})</span></td>
+            <td>{{ a.get_type_display }}</td>
+            <td>{{ a.alert_date|date:"d/m/Y" }}</td>
+            <td>
+              {% if a.days_left <= 2 %}
+                <span class="badge urgent">⏱ {{ a.days_left }}j</span>
+              {% elif a.days_left <= 7 %}
+                <span class="badge warn">⏱ {{ a.days_left }}j</span>
+              {% else %}
+                <span class="badge ok">⏱ {{ a.days_left }}j</span>
+              {% endif %}
+            </td>
+            <td>
+              <a href="#done-{{ a.id }}" class="btn success">✅ Effectuée</a>
+            </td>
+          </tr>
+
+          <!-- ✅ confirm popup -->
+          <div id="done-{{ a.id }}" class="modal">
+            <div class="modal-box">
+              <div class="modal-head">
+                <h3>Marquer effectuée ?</h3>
+                <a href="#" class="btn danger">✖ Fermer</a>
+              </div>
+              <p class="muted">
+                {{ a.vehicle.make }} {{ a.vehicle.model }} — {{ a.get_type_display }} ({{ a.alert_date|date:"d/m/Y" }})
+              </p>
+
+              <form method="POST" action="{% url 'mark_alert_done' a.id %}">
+                {% csrf_token %}
+                <div style="display:flex;gap:10px;margin-top:14px;">
+                  <button class="btn success" type="submit">✅ Oui, effectuée</button>
+                  <a href="#" class="btn danger">Annuler</a>
+                </div>
+              </form>
+            </div>
+          </div>
+
+        {% empty %}
+          <tr>
+            <td colspan="5" class="muted">Aucune alerte en attente 🎉</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- DONE ALERTS -->
+<div class="panel">
+  <div class="panel-head">
+    <h2>✅ Alertes effectuées</h2>
+    <span class="muted">{{ alerts_done|length }} alerte(s)</span>
+  </div>
+
+  <div class="panel-body">
+    <table>
+      <thead>
+        <tr>
+          <th>Véhicule</th>
+          <th>Type</th>
+          <th>Date</th>
+          <th>Statut</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for a in alerts_done %}
+          <tr>
+            <td>{{ a.vehicle.make }} {{ a.vehicle.model }} <span class="muted">({{ a.vehicle.registration_number }})</span></td>
+            <td>{{ a.get_type_display }}</td>
+            <td>{{ a.alert_date|date:"d/m/Y" }}</td>
+            <td><span class="badge ok">Effectuée</span></td>
+          </tr>
+        {% empty %}
+          <tr>
+            <td colspan="4" class="muted">Aucune alerte effectuée pour le moment.</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+{% endblock %}

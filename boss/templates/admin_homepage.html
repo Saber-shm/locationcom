@@ -1,0 +1,720 @@
+{% extends "admin_base.html" %}
+{% block content %}
+{% if messages %}
+  <div style="margin-bottom:16px;">
+    {% for message in messages %}
+      <div style="
+        padding:12px 14px;
+        border-radius:14px;
+        margin-bottom:10px;
+        font-size:.85rem;
+        border:1px solid
+          {% if message.tags == 'error' %}rgba(255,84,84,.4)
+          {% elif message.tags == 'success' %}rgba(41,212,125,.4)
+          {% else %}rgba(201,162,77,.4){% endif %};
+        background:
+          {% if message.tags == 'error' %}rgba(255,84,84,.12)
+          {% elif message.tags == 'success' %}rgba(41,212,125,.12)
+          {% else %}rgba(201,162,77,.12){% endif %};
+        color:
+          {% if message.tags == 'error' %}#ffb2b2
+          {% elif message.tags == 'success' %}#9ff0c3
+          {% else %}#f1d48a{% endif %};
+      ">
+        {{ message }}
+      </div>
+    {% endfor %}
+  </div>
+{% endif %}
+
+
+<style>
+  :root{
+    --bg:#0b0b0b;
+    --panel: rgba(255,255,255,0.06);
+    --panel2:#141414;
+    --stroke: rgba(255,255,255,0.08);
+    --gold:#c9a24d;
+    --gold2:#f1d48a;
+    --muted:#b7b7b7;
+  }
+
+  .page-title{
+    display:flex;
+    flex-wrap:wrap;
+    align-items:flex-end;
+    justify-content:space-between;
+    gap:12px;
+    margin-bottom:22px;
+  }
+  .page-title h1{
+    margin:0;
+    font-size:1.6rem;
+    letter-spacing:.2px;
+  }
+  .page-title p{
+    margin:6px 0 0 0;
+    color:var(--muted);
+    font-size:.92rem;
+  }
+
+  .grid{
+    display:grid;
+    grid-template-columns: 1.2fr .8fr;
+    gap:18px;
+    align-items:start;
+  }
+
+  .kpis{
+    display:grid;
+    grid-template-columns: repeat(4, minmax(180px, 1fr));
+    gap:14px;
+    margin-bottom:18px;
+  }
+
+  .kpi{
+    background: var(--panel);
+    border:1px solid var(--stroke);
+    border-radius:18px;
+    padding:16px 16px 14px;
+    backdrop-filter: blur(14px);
+    box-shadow: 0 20px 60px rgba(0,0,0,.35);
+    position:relative;
+    overflow:hidden;
+  }
+  .kpi:before{
+    content:"";
+    position:absolute;
+    inset:-2px;
+    background: radial-gradient(600px 120px at 20% 0%, rgba(201,162,77,.25), transparent 55%);
+    pointer-events:none;
+  }
+  .kpi .label{
+    display:flex;
+    justify-content:space-between;
+    gap:10px;
+    align-items:center;
+    color:#d6d6d6;
+    font-size:.85rem;
+    margin-bottom:10px;
+  }
+  .pill{
+    display:inline-flex;
+    align-items:center;
+    gap:8px;
+    padding:6px 10px;
+    border-radius:999px;
+    border:1px solid rgba(201,162,77,.35);
+    background: rgba(201,162,77,.08);
+    color: var(--gold2);
+    font-size:.78rem;
+    white-space:nowrap;
+  }
+  .kpi .value{
+    font-size:1.6rem;
+    font-weight:700;
+    color:#fff;
+    line-height:1.1;
+  }
+  .kpi .sub{
+    margin-top:8px;
+    color:var(--muted);
+    font-size:.82rem;
+  }
+
+  .panel{
+    background: var(--panel);
+    border:1px solid var(--stroke);
+    border-radius:18px;
+    backdrop-filter: blur(14px);
+    box-shadow: 0 20px 60px rgba(0,0,0,.35);
+    overflow:hidden;
+  }
+  .panel-header{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:10px;
+    padding:16px 16px;
+    border-bottom: 1px solid rgba(255,255,255,0.06);
+  }
+  .panel-header h2{
+    margin:0;
+    font-size:1.05rem;
+  }
+  .panel-header .hint{
+    color:var(--muted);
+    font-size:.82rem;
+  }
+  .panel-body{
+    padding:14px 16px 16px;
+  }
+
+  /* table */
+  .table-wrap{
+    width:100%;
+    overflow:auto;
+  }
+  table{
+    width:100%;
+    border-collapse:separate;
+    border-spacing:0;
+    min-width: 720px;
+  }
+  th, td{
+    padding:12px 12px;
+    text-align:left;
+    font-size:.9rem;
+    border-bottom:1px solid rgba(255,255,255,0.06);
+    vertical-align:middle;
+  }
+  th{
+    color:#d9d9d9;
+    font-weight:600;
+    font-size:.82rem;
+    letter-spacing:.3px;
+    text-transform:uppercase;
+  }
+  td{
+    color:#f0f0f0;
+  }
+  .muted{ color: var(--muted); }
+
+  .status{
+    display:inline-flex;
+    align-items:center;
+    padding:6px 10px;
+    border-radius:999px;
+    font-size:.78rem;
+    border:1px solid rgba(255,255,255,0.10);
+    background: rgba(255,255,255,0.04);
+    color:#eaeaea;
+  }
+  .status.active{
+    border-color: rgba(41, 212, 125, .35);
+    background: rgba(41, 212, 125, .10);
+  }
+  .status.annulee{
+    border-color: rgba(255, 84, 84, .35);
+    background: rgba(255, 84, 84, .10);
+  }
+  .status.terminee{
+    border-color: rgba(140, 140, 140, .35);
+    background: rgba(140, 140, 140, .10);
+  }
+
+  /* alerts */
+  .alerts{
+    display:flex;
+    flex-direction:column;
+    gap:12px;
+  }
+  .alert{
+    border:1px solid rgba(255,255,255,0.08);
+    background: rgba(0,0,0,0.22);
+    border-radius:16px;
+    padding:12px 12px;
+  }
+  .alert-top{
+    display:flex;
+    justify-content:space-between;
+    align-items:flex-start;
+    gap:10px;
+    margin-bottom:8px;
+  }
+  .alert-title{
+    font-weight:600;
+    color:#fff;
+    font-size:.92rem;
+    margin:0;
+  }
+  .alert-meta{
+    color:var(--muted);
+    font-size:.82rem;
+    margin:0;
+  }
+  .badge{
+    display:inline-flex;
+    align-items:center;
+    gap:8px;
+    padding:6px 10px;
+    border-radius:999px;
+    font-size:.78rem;
+    border:1px solid rgba(201,162,77,.35);
+    background: rgba(201,162,77,.10);
+    color: var(--gold2);
+    white-space:nowrap;
+  }
+  .badge.urgent{
+    border-color: rgba(255, 84, 84, .40);
+    background: rgba(255, 84, 84, .12);
+    color: #ffb2b2;
+  }
+/* ✅ CALENDAR THEME (FULLCALENDAR) */
+.fc{
+  --fc-border-color: rgba(255,255,255,0.08);
+  --fc-page-bg-color: transparent;
+  --fc-today-bg-color: rgba(201,162,77,0.12);
+  color:#fff;
+}
+
+.fc .fc-toolbar-title{
+  font-size:1rem;
+  font-weight:700;
+  color:#fff;
+}
+
+.fc .fc-button{
+  border:1px solid rgba(255,255,255,0.10) !important;
+  background: rgba(255,255,255,0.05) !important;
+  color:#fff !important;
+  border-radius:999px !important;
+  padding:6px 12px !important;
+  font-weight:600 !important;
+}
+
+.fc .fc-button:hover{
+  background: rgba(255,255,255,0.10) !important;
+}
+
+.fc .fc-button-primary:not(:disabled).fc-button-active{
+  background: rgba(201,162,77,0.18) !important;
+  border-color: rgba(201,162,77,0.30) !important;
+  color: var(--gold2) !important;
+}
+
+.fc .fc-timegrid-slot-label,
+.fc .fc-col-header-cell-cushion{
+  color: rgba(255,255,255,0.75);
+  font-size: .78rem;
+}
+
+.fc .fc-event{
+  border-radius: 14px !important;
+  padding: 3px 8px !important;
+  font-weight:700;
+  font-size:.75rem;
+  border:1px solid rgba(255,255,255,0.10) !important;
+  box-shadow: 0 10px 25px rgba(0,0,0,0.25);
+}
+
+/* ✅ MODAL FIX (this is the reason popup was under calendar) */
+.modal{
+  display:none;
+  position:fixed;
+  inset:0;
+  background: rgba(0,0,0,0.78);
+  z-index: 99999;
+  padding: 28px;
+}
+
+.modal.show{
+  display:block;
+}
+
+.modal-content{
+  max-width: 640px;
+  margin: 70px auto;
+  background: rgba(255,255,255,0.08);
+  border: 1px solid rgba(255,255,255,0.12);
+  border-radius: 22px;
+  padding: 22px;
+  backdrop-filter: blur(16px);
+  box-shadow: 0 30px 120px rgba(0,0,0,0.60);
+}
+
+/* ✅ MODAL DETAILS */
+.modal-grid{
+  display:grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin-top: 12px;
+}
+
+@media (max-width: 650px){
+  .modal-grid{ grid-template-columns: 1fr; }
+}
+
+.modal-card{
+  border:1px solid rgba(255,255,255,0.08);
+  background: rgba(0,0,0,0.25);
+  border-radius: 18px;
+  padding: 12px;
+}
+
+.modal-card b{
+  color: var(--gold2);
+}
+
+.tag{
+  display:inline-flex;
+  align-items:center;
+  gap:8px;
+  padding:6px 10px;
+  border-radius:999px;
+  font-size:.78rem;
+  border:1px solid rgba(255,255,255,0.10);
+  background: rgba(255,255,255,0.04);
+  color:#fff;
+}
+
+.tag.green{
+  border-color: rgba(41,212,125,.35);
+  background: rgba(41,212,125,.10);
+  color:#9ff0c3;
+}
+.tag.orange{
+  border-color: rgba(255,180,70,.35);
+  background: rgba(255,180,70,.10);
+  color:#ffd59a;
+}
+.tag.red{
+  border-color: rgba(255,84,84,.35);
+  background: rgba(255,84,84,.12);
+  color:#ffb2b2;
+}
+
+  /* responsive */
+  @media (max-width: 1100px){
+    .kpis{ grid-template-columns: repeat(2, minmax(180px, 1fr)); }
+    .grid{ grid-template-columns: 1fr; }
+  }
+  @media (max-width: 520px){
+    .kpis{ grid-template-columns: 1fr; }
+  }
+</style>
+
+<div class="page-title">
+  <div>
+    <h1>Dashboard</h1>
+    <p>Vue d’ensemble — disponibilité, revenus, réservations & alertes.</p>
+  </div>
+
+  <div class="pill">
+    <span>⭐</span>
+    <span>Bouno Car Admin</span>
+  </div>
+</div>
+
+<!-- KPI ROW -->
+<div class="kpis">
+  <div class="kpi">
+    <div class="label">
+      <span>Véhicules disponibles</span>
+      <span class="pill">Live</span>
+    </div>
+    <div class="value">{{ vehicles_available }}</div>
+    <div class="sub">Prêts à être réservés</div>
+  </div>
+
+  <div class="kpi">
+    <div class="label">
+      <span>Véhicules loués</span>
+      <span class="pill">État flotte</span>
+    </div>
+    <div class="value">{{ vehicles_rented }}</div>
+    <div class="sub">Actuellement en circulation</div>
+  </div>
+
+  <div class="kpi">
+    <div class="label">
+      <span>Alertes maintenance</span>
+      <span class="pill">À traiter</span>
+    </div>
+    <div class="value">{{ maintenance_alerts }}</div>
+    <div class="sub">En attente</div>
+  </div>
+
+  <div class="kpi">
+    <div class="label">
+      <span>Revenus du mois</span>
+      <span class="pill">MAD</span>
+    </div>
+    <div class="value">{{ monthly_revenue }}</div>
+    <div class="sub">Total des réservations actives</div>
+  </div>
+</div>
+
+<div class="grid">
+  <!-- LEFT: Recent reservations -->
+  <div class="panel">
+    <div class="panel-header">
+      <h2>Réservations récentes</h2>
+      <span class="hint">Dernières 5</span>
+    </div>
+
+    <div class="panel-body">
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Client</th>
+              <th>Véhicule</th>
+              <th>Période</th>
+              <th>Total</th>
+              <th>Statut</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for r in recent_reservations %}
+            <tr>
+              <td>
+                {% if r.client %}
+                  {{ r.client.name }} {{ r.client.last_name }}
+                {% else %}
+                  <span class="muted">—</span>
+                {% endif %}
+              </td>
+              <td>
+                {% if r.vehicle %}
+                  {{ r.vehicle.make }} {{ r.vehicle.model }}
+                  <div class="muted" style="font-size:.8rem;">
+                    {% if r.vehicle.registration_number %}{{ r.vehicle.registration_number }}{% endif %}
+                  </div>
+                {% else %}
+                  <span class="muted">—</span>
+                {% endif %}
+              </td>
+              <td class="muted">
+                {{ r.start_date|date:"d/m/Y" }} → {{ r.end_date|date:"d/m/Y" }}
+              </td>
+              <td>
+                {% if r.total_price %}{{ r.total_price }} MAD{% else %}<span class="muted">—</span>{% endif %}
+              </td>
+              <td>
+                {% if r.status == "active" %}
+                  <span class="status active">Active</span>
+                {% elif r.status == "annulée" %}
+                  <span class="status annulee">Annulée</span>
+                {% elif r.status == "terminée" %}
+                  <span class="status terminee">Terminée</span>
+                {% else %}
+                  <span class="status">{{ r.status }}</span>
+                {% endif %}
+              </td>
+            </tr>
+            {% empty %}
+            <tr>
+              <td colspan="5" class="muted">Aucune réservation récente.</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+
+      <div style="margin-top:14px; display:flex; gap:10px; flex-wrap:wrap;">
+        <a href="{% url 'admin_reservations' %}" style="text-decoration:none;">
+          <span class="pill">Voir toutes les réservations →</span>
+        </a>
+        <a href="{% url 'admin_flotte' %}" style="text-decoration:none;">
+          <span class="pill">Réserver un véhicule →</span>
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- RIGHT: Critical alerts -->
+  <div class="panel">
+    <div class="panel-header">
+      <h2>Alertes critiques</h2>
+      <span class="hint">7 prochains jours</span>
+    </div>
+
+    <div class="panel-body">
+      <div class="alerts">
+        {% for alert in critical_alerts %}
+          <div class="alert">
+            <div class="alert-top">
+              <div>
+                <p class="alert-title">
+                  {% if alert.vehicle %}
+                    {{ alert.vehicle.make }} {{ alert.vehicle.model }}
+                  {% else %}
+                    Alerte maintenance
+                  {% endif %}
+                </p>
+                <p class="alert-meta">
+                  {% if alert.alert_date %}Date: {{ alert.alert_date|date:"d/m/Y" }}{% endif %}
+                  {% if alert.status %} • Statut: {{ alert.status }}{% endif %}
+                </p>
+              </div>
+
+              {% if alert.days_left <= 2 %}
+                <span class="badge urgent">⏱ {{ alert.days_left }} jour(s)</span>
+              {% else %}
+                <span class="badge">⏱ {{ alert.days_left }} jour(s)</span>
+              {% endif %}
+            </div>
+
+            {% if alert.message %}
+              <div class="muted" style="font-size:.85rem;">{{ alert.message }}</div>
+            {% endif %}
+          </div>
+        {% empty %}
+          <div class="alert">
+            <p class="muted" style="margin:0;">Aucune alerte critique pour les 7 prochains jours.</p>
+          </div>
+        {% endfor %}
+      </div>
+
+      <div style="margin-top:14px;">
+        <a href="{% url 'admin_flotte' %}" style="text-decoration:none;">
+          <span class="pill">Gérer la flotte →</span>
+        </a>
+      </div>
+    </div>
+  </div>
+</div>
+<!-- ✅ CALENDAR PANEL -->
+<div class="panel" style="margin-top:18px;">
+  <div class="panel-header">
+    <h2>📅 Calendrier (Pickups / Retours / Alertes)</h2>
+    <span class="hint">30 prochains jours</span>
+  </div>
+
+  <div class="panel-body">
+    <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px;">
+      <span class="tag green">✅ Confirmée</span>
+      <span class="tag orange">⏳ Non confirmée</span>
+      <span class="tag red">🛠️ Maintenance</span>
+    </div>
+
+    <div id="calendar"
+         style="background:rgba(0,0,0,0.22);
+                border-radius:18px;
+                padding:12px;
+                border:1px solid rgba(255,255,255,0.06);"></div>
+  </div>
+</div>
+
+<!-- ✅ EVENT MODAL -->
+<div class="modal" id="eventModal">
+  <div class="modal-content">
+
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;">
+      <div>
+        <h2 id="eventTitle" style="margin:0;font-size:1.2rem;"></h2>
+        <div class="muted" id="eventType" style="margin-top:6px;"></div>
+      </div>
+
+      <button class="pill"
+              onclick="closeEventModal()"
+              style="border-color:rgba(255,84,84,.35);
+                     background:rgba(255,84,84,.12);
+                     color:#ffb2b2;">
+        ✖ Fermer
+      </button>
+    </div>
+
+    <div class="modal-grid">
+      <div class="modal-card">
+        <b>🚗 Véhicule</b>
+        <div id="eventVehicle" style="margin-top:6px;"></div>
+      </div>
+
+      <div class="modal-card">
+        <b>👤 Client</b>
+        <div id="eventClient" style="margin-top:6px;"></div>
+        <div class="muted" style="margin-top:4px;">📞 <span id="eventPhone"></span></div>
+      </div>
+
+      <div class="modal-card">
+        <b>📅 Début</b>
+        <div id="eventStart" style="margin-top:6px;"></div>
+      </div>
+
+      <div class="modal-card">
+        <b>🏁 Fin</b>
+        <div id="eventEnd" style="margin-top:6px;"></div>
+      </div>
+
+      <div class="modal-card">
+        <b>💰 Prix</b>
+        <div id="eventPrice" style="margin-top:6px;"></div>
+      </div>
+
+      <div class="modal-card">
+        <b>✅ Confirmation</b>
+        <div id="eventConfirmed" style="margin-top:6px;"></div>
+        <div class="muted" style="margin-top:4px;">🏷 <span id="eventStatus"></span></div>
+      </div>
+    </div>
+
+  </div>
+</div>
+<!-- ✅ FullCalendar -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.11/index.global.min.css">
+<script src="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.11/index.global.min.js"></script>
+
+<script>
+const CAL_EVENTS = {{ calendar_events_json|safe }};
+
+document.addEventListener('DOMContentLoaded', function() {
+  const calendarEl = document.getElementById('calendar');
+
+  const calendar = new FullCalendar.Calendar(calendarEl, {
+    initialView: 'timeGridWeek',
+    height: "auto",
+    nowIndicator: true,
+    locale: "fr",
+    firstDay: 1, // Monday
+    headerToolbar: {
+      left: 'prev,next today',
+      center: 'title',
+      right: 'timeGridWeek,dayGridMonth'
+    },
+    slotMinTime: "07:00:00",
+    slotMaxTime: "23:00:00",
+
+    eventTimeFormat: {
+      hour: '2-digit',
+      minute: '2-digit',
+      hour12: false
+    },
+
+    events: CAL_EVENTS,
+
+    eventClick: function(info){
+      info.jsEvent.preventDefault(); // ✅ important
+
+      const e = info.event;
+      const p = e.extendedProps || {};
+
+      document.getElementById("eventTitle").innerText = e.title || "Événement";
+
+      document.getElementById("eventType").innerText =
+        (p.type === "pickup") ? "📌 Pickup (début location)" :
+        (p.type === "return") ? "🏁 Retour (fin location)" :
+        "🛠️ Alerte maintenance";
+
+      document.getElementById("eventVehicle").innerText = p.vehicle || "—";
+      document.getElementById("eventClient").innerText = p.client || "—";
+      document.getElementById("eventPhone").innerText = p.phone || "—";
+      document.getElementById("eventStart").innerText = p.start || "—";
+      document.getElementById("eventEnd").innerText = p.end || "—";
+      document.getElementById("eventPrice").innerText = p.price || "—";
+      document.getElementById("eventConfirmed").innerText = p.confirmed || "—";
+      document.getElementById("eventStatus").innerText = p.status || "—";
+
+      // ✅ show modal
+      document.getElementById("eventModal").classList.add("show");
+    }
+  });
+
+  calendar.render();
+});
+
+function closeEventModal(){
+  document.getElementById("eventModal").classList.remove("show");
+}
+
+// ✅ close modal when clicking outside the content
+document.addEventListener("click", function(e){
+  const modal = document.getElementById("eventModal");
+  if(modal.classList.contains("show") && e.target === modal){
+    closeEventModal();
+  }
+});
+</script>
+
+{% endblock %}

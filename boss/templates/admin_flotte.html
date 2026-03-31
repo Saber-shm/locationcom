@@ -1,0 +1,365 @@
+{% extends "admin_base.html" %}
+{% block content %}
+{% if messages %}
+  <div style="margin-bottom:16px;">
+    {% for message in messages %}
+      <div style="
+        padding:12px 14px;
+        border-radius:14px;
+        margin-bottom:10px;
+        font-size:.85rem;
+        border:1px solid
+          {% if message.tags == 'error' %}rgba(255,84,84,.4)
+          {% elif message.tags == 'success' %}rgba(41,212,125,.4)
+          {% else %}rgba(201,162,77,.4){% endif %};
+        background:
+          {% if message.tags == 'error' %}rgba(255,84,84,.12)
+          {% elif message.tags == 'success' %}rgba(41,212,125,.12)
+          {% else %}rgba(201,162,77,.12){% endif %};
+        color:
+          {% if message.tags == 'error' %}#ffb2b2
+          {% elif message.tags == 'success' %}#9ff0c3
+          {% else %}#f1d48a{% endif %};
+      ">
+        {{ message }}
+      </div>
+    {% endfor %}
+  </div>
+{% endif %}
+
+
+<style>
+  :root{
+    --panel: rgba(255,255,255,0.06);
+    --stroke: rgba(255,255,255,0.08);
+    --gold:#c9a24d;
+    --gold2:#f1d48a;
+    --muted:#b7b7b7;
+  }
+
+  .page-title{
+    display:flex;
+    justify-content:space-between;
+    align-items:flex-end;
+    flex-wrap:wrap;
+    gap:12px;
+    margin-bottom:22px;
+  }
+
+  .page-title h1{margin:0;font-size:1.6rem;}
+  .page-title p{margin:6px 0 0;color:var(--muted);font-size:.92rem;}
+
+  .pill{
+    display:inline-flex;
+    align-items:center;
+    gap:8px;
+    padding:6px 12px;
+    border-radius:999px;
+    border:1px solid rgba(201,162,77,.35);
+    background:rgba(201,162,77,.1);
+    color:var(--gold2);
+    font-size:.8rem;
+    cursor:pointer;
+    text-decoration:none;
+  }
+
+  .vehicles-grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fill,minmax(300px,1fr));
+    gap:18px;
+  }
+
+  .vehicle-card{
+    background:var(--panel);
+    border:1px solid var(--stroke);
+    border-radius:18px;
+    overflow:hidden;
+    backdrop-filter:blur(14px);
+    box-shadow:0 20px 60px rgba(0,0,0,.35);
+    display:flex;
+    flex-direction:column;
+  }
+
+  .vehicle-image{height:180px;background:#000;overflow:hidden;}
+  .vehicle-image img{width:100%;height:100%;object-fit:cover;}
+
+  .vehicle-body{padding:16px;flex:1;display:flex;flex-direction:column;gap:10px;}
+  .vehicle-title{font-weight:600;font-size:1.05rem;}
+  .vehicle-meta{font-size:.85rem;color:var(--muted);}
+
+  .status{
+    display:inline-flex;
+    padding:6px 10px;
+    border-radius:999px;
+    font-size:.75rem;
+    border:1px solid rgba(255,255,255,0.1);
+    background:rgba(255,255,255,0.04);
+  }
+  .status.disponible{color:#9ff0c3;border-color:rgba(41,212,125,.35);background:rgba(41,212,125,.1);}
+  .status.loué,.status.réservé{color:#ffd59a;border-color:rgba(201,162,77,.35);background:rgba(201,162,77,.12);}
+
+  .vehicle-footer{
+    padding:14px 16px;
+    border-top:1px solid rgba(255,255,255,0.06);
+    display:flex;
+    gap:10px;
+    flex-wrap:wrap;
+  }
+
+  .btn{
+    flex:1;
+    text-align:center;
+    padding:8px 10px;
+    border-radius:999px;
+    font-size:.78rem;
+    cursor:pointer;
+    border:1px solid var(--stroke);
+    background:rgba(255,255,255,0.04);
+    color:#fff;
+    text-decoration:none;
+  }
+  .btn.primary{border-color:rgba(201,162,77,.4);background:rgba(201,162,77,.15);color:var(--gold2);}
+  .btn.danger{border-color:rgba(255,84,84,.4);background:rgba(255,84,84,.12);color:#ffb2b2;}
+  .btn.success{border-color:rgba(41,212,125,.35);background:rgba(41,212,125,.10);color:#9ff0c3;}
+
+  .input{
+    width:100%;
+    padding:10px 12px;
+    border-radius:12px;
+    border:1px solid rgba(255,255,255,.15);
+    background:rgba(0,0,0,.4);
+    color:#fff;
+    font-size:.85rem;
+  }
+
+  /* ✅ POPUP LIKE MAINTENANCE (NO JS) */
+  .modal{
+    display:none;
+    position:fixed;
+    inset:0;
+    background:rgba(0,0,0,.78);
+    z-index:999;
+    padding:28px;
+  }
+  .modal:target{display:block;}
+
+  .modal-content{
+    max-width:640px;
+    margin:60px auto;
+    background:rgba(255,255,255,.06);
+    backdrop-filter:blur(16px);
+    border:1px solid rgba(255,255,255,.1);
+    border-radius:22px;
+    padding:24px;
+  }
+
+  .modal-head{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    gap:10px;
+    margin-bottom:14px;
+  }
+  .modal-head h2{margin:0;font-size:1.1rem;}
+
+  .section{
+    border:1px solid rgba(255,255,255,.08);
+    background:rgba(0,0,0,.22);
+    border-radius:16px;
+    padding:14px;
+    margin-bottom:12px;
+  }
+  .label{
+    font-size:.78rem;
+    color:var(--muted);
+    margin-bottom:6px;
+  }
+</style>
+
+<div class="page-title">
+  <div>
+    <h1>Flotte</h1>
+    <p>Gestion des véhicules et disponibilités</p>
+  </div>
+
+  <div style="display:flex;gap:10px;">
+    <a class="pill" href="#addVehicleStep1">➕ Ajouter un véhicule</a>
+    <a href="{% url 'boss_homepage' %}" class="pill">← Dashboard</a>
+  </div>
+</div>
+
+<div class="vehicles-grid">
+{% for vehicle in vehicles %}
+  <div class="vehicle-card">
+
+    <div class="vehicle-image">
+      {% if vehicle.images.first %}
+        <img src="{{ vehicle.images.first.image.url }}">
+      {% else %}
+        <img src="https://via.placeholder.com/600x400?text=No+Image">
+      {% endif %}
+    </div>
+
+    <div class="vehicle-body">
+      <div class="vehicle-title">{{ vehicle.make }} {{ vehicle.model }}</div>
+      <div class="vehicle-meta">
+        {{ vehicle.year }} • {{ vehicle.color|default:"—" }}<br>
+        Immatriculation : {{ vehicle.registration_number }}
+      </div>
+      <span class="status {{ vehicle.status }}">{{ vehicle.status }}</span>
+      <div class="vehicle-meta">💰 {{ vehicle.daily_rate }} MAD / jour</div>
+    </div>
+
+    <div class="vehicle-footer">
+
+      {% if vehicle.status == "disponible" %}
+        <a class="btn primary" href="#reserve-{{ vehicle.id }}">
+          Réserver
+        </a>
+      {% endif %}
+
+      <form method="post" action="{% url 'delete_vehicle' vehicle.id %}" style="flex:1;">
+        {% csrf_token %}
+        <button class="btn danger" type="submit">Supprimer</button>
+      </form>
+
+    </div>
+  </div>
+
+  <!-- ✅ RESERVATION POPUP (HTML only) -->
+  <div class="modal" id="reserve-{{ vehicle.id }}">
+    <div class="modal-content">
+      <div class="modal-head">
+        <h2>Réserver — {{ vehicle.make }} {{ vehicle.model }}</h2>
+        <a href="#" class="btn danger">✖ Fermer</a>
+      </div>
+
+      <form method="POST" action="{% url 'reserve_vehicle' vehicle.id %}">
+        {% csrf_token %}
+
+        <div class="section">
+          <div class="label">Client</div>
+          <select class="input" name="client_id" required>
+            <option value="">— Choisir un client</option>
+            {% for client in clients %}
+              <option value="{{ client.id }}">{{ client.name }} {{ client.last_name }}</option>
+            {% endfor %}
+          </select>
+        </div>
+
+        <div class="section">
+          <div class="label">Date début</div>
+          <input type="datetime-local" name="start_date" class="input" required>
+
+          <div class="label" style="margin-top:10px;">Date fin</div>
+          <input type="datetime-local" name="end_date" class="input" required>
+        </div>
+
+        <div style="display:flex;gap:10px;margin-top:16px;">
+          <button class="btn primary" type="submit">Confirmer</button>
+          <a href="#" class="btn danger">Annuler</a>
+        </div>
+
+        <div class="vehicle-meta" style="margin-top:10px;">
+          💰 Prix calculé automatiquement après confirmation.
+        </div>
+      </form>
+    </div>
+  </div>
+
+{% endfor %}
+</div>
+
+<!-- ✅ ADD VEHICLE STEP 1 (Vehicle Info) -->
+<div class="modal" id="addVehicleStep1">
+  <div class="modal-content">
+    <div class="modal-head">
+      <h2>Ajouter un véhicule — Étape 1/2</h2>
+      <a href="#" class="btn danger">✖ Fermer</a>
+    </div>
+
+    <form method="POST" action="{% url 'add_vehicle' %}" enctype="multipart/form-data">
+      {% csrf_token %}
+
+      <div class="section">
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+          <input name="make" required placeholder="Marque" class="input">
+          <input name="model" required placeholder="Modèle" class="input">
+          <input name="year" type="number" required placeholder="Année" class="input">
+          <input name="color" placeholder="Couleur" class="input">
+          <input name="registration_number" required placeholder="Immatriculation" class="input">
+          <input name="daily_rate" type="number" required placeholder="Prix / jour" class="input">
+          <input name="hourly_rate" type="number" required placeholder="Prix / heure" class="input">
+        </div>
+      </div>
+
+      <div class="section">
+        <div class="label">Images</div>
+        <input type="file" name="images" multiple required class="input">
+      </div>
+
+      <div style="display:flex;gap:10px;margin-top:18px;">
+        <button type="submit" class="btn primary">Suivant → Maintenance</button>
+        <a href="#" class="btn danger">Annuler</a>
+      </div>
+    </form>
+  </div>
+</div>
+
+{# ✅ ADD VEHICLE STEP 2 (Maintenance) - created vehicle opens directly by redirect hash #}
+{% for vehicle in vehicles %}
+<div class="modal" id="addVehicleMaint-{{ vehicle.id }}">
+  <div class="modal-content">
+    <div class="modal-head">
+      <h2>Maintenance — Étape 2/2</h2>
+      <a href="#" class="btn danger">✖ Fermer</a>
+    </div>
+
+    <div class="vehicle-meta" style="margin-bottom:12px;">
+      {{ vehicle.make }} {{ vehicle.model }} • {{ vehicle.registration_number }}
+    </div>
+
+    <form method="POST" action="{% url 'update_maintenance' vehicle.id %}">
+      {% csrf_token %}
+
+      <div class="section">
+        <div class="label">🛡️ Assurance — Date début</div>
+        <input type="date" class="input" name="insurance_start_date">
+
+        <div class="label" style="margin-top:10px;">Durée</div>
+        <select class="input" name="insurance_duration">
+          <option value="">—</option>
+          <option value="3m">3 mois</option>
+          <option value="6m">6 mois</option>
+          <option value="1y">1 an</option>
+        </select>
+      </div>
+
+      <div class="section">
+        <div class="label">🔧 Visite technique — Date début (1 an)</div>
+        <input type="date" class="input" name="visite_start_date">
+      </div>
+
+      <div class="section">
+        <div class="label">🏷️ Vignette — Date début (1 an)</div>
+        <input type="date" class="input" name="vignette_start_date">
+      </div>
+
+      <div class="section">
+        <div class="label">🛢️ Vidange — Dernier kilométrage vidange</div>
+        <input type="number" class="input" name="last_vidange_mileage" placeholder="Ex: 120000">
+
+        <div class="label" style="margin-top:10px;">Intervalle (km)</div>
+        <input type="number" class="input" name="vidange_interval_km" value="10000">
+      </div>
+
+      <div style="display:flex;gap:10px;margin-top:14px;">
+        <button class="btn primary" type="submit">✅ Enregistrer maintenance</button>
+        <a href="#" class="btn success">⏭️ Skip for later</a>
+      </div>
+    </form>
+  </div>
+</div>
+{% endfor %}
+
+{% endblock %}

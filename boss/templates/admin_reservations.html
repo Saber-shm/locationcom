@@ -1,0 +1,351 @@
+{% extends "admin_base.html" %}
+{% block content %}
+{% if messages %}
+  <div style="margin-bottom:16px;">
+    {% for message in messages %}
+      <div style="
+        padding:12px 14px;
+        border-radius:14px;
+        margin-bottom:10px;
+        font-size:.85rem;
+        border:1px solid
+          {% if message.tags == 'error' %}rgba(255,84,84,.4)
+          {% elif message.tags == 'success' %}rgba(41,212,125,.4)
+          {% else %}rgba(201,162,77,.4){% endif %};
+        background:
+          {% if message.tags == 'error' %}rgba(255,84,84,.12)
+          {% elif message.tags == 'success' %}rgba(41,212,125,.12)
+          {% else %}rgba(201,162,77,.12){% endif %};
+        color:
+          {% if message.tags == 'error' %}#ffb2b2
+          {% elif message.tags == 'success' %}#9ff0c3
+          {% else %}#f1d48a{% endif %};
+      ">
+        {{ message }}
+      </div>
+    {% endfor %}
+  </div>
+{% endif %}
+<style>
+:root{
+  --panel: rgba(255,255,255,0.06);
+  --stroke: rgba(255,255,255,0.08);
+  --gold:#c9a24d;
+  --gold2:#f1d48a;
+  --muted:#b7b7b7;
+}
+
+.page-title{
+  display:flex;
+  justify-content:space-between;
+  align-items:flex-end;
+  margin-bottom:20px;
+}
+
+.page-title h1{margin:0;font-size:1.6rem;}
+.page-title p{margin:6px 0 0;color:var(--muted);}
+
+.search{
+  width:100%;
+  padding:12px 14px;
+  border-radius:14px;
+  border:1px solid rgba(255,255,255,.15);
+  background:rgba(0,0,0,.45);
+  color:#fff;
+  margin-bottom:20px;
+}
+
+.table{
+  width:100%;
+  border-collapse:separate;
+  border-spacing:0 10px;
+}
+
+.table th{
+  text-align:left;
+  font-size:.75rem;
+  color:var(--muted);
+  padding:8px 12px;
+}
+
+.table td{
+  background:var(--panel);
+  border:1px solid var(--stroke);
+  padding:12px;
+  font-size:.8rem;
+}
+
+.table tr td:first-child{
+  border-radius:14px 0 0 14px;
+}
+.table tr td:last-child{
+  border-radius:0 14px 14px 0;
+}
+
+.status{
+  padding:4px 10px;
+  border-radius:999px;
+  font-size:.7rem;
+}
+
+.status.active{
+  color:#9ff0c3;
+  background:rgba(41,212,125,.15);
+}
+
+.status.annulée{
+  color:#ffb2b2;
+  background:rgba(255,84,84,.15);
+}
+
+.status.terminée{
+  color:#f1d48a;
+  background:rgba(201,162,77,.15);
+}
+
+/* ✅ ADDED: pending confirmation style */
+.status.pending{
+  color:#ffd59a;
+  background:rgba(255,180,70,.12);
+}
+
+.btn{
+  padding:6px 12px;
+  border-radius:999px;
+  font-size:.7rem;
+  border:1px solid var(--stroke);
+  background:rgba(255,255,255,.05);
+  color:#fff;
+  cursor:pointer;
+}
+
+.btn.danger{
+  border-color:rgba(255,84,84,.4);
+  background:rgba(255,84,84,.12);
+  color:#ffb2b2;
+}
+
+/* ✅ ADDED: extra button styles (minimal) */
+.btn.primary{
+  border-color:rgba(201,162,77,.4);
+  background:rgba(201,162,77,.12);
+  color:var(--gold2);
+}
+.btn.success{
+  border-color:rgba(41,212,125,.35);
+  background:rgba(41,212,125,.10);
+  color:#9ff0c3;
+}
+.btn.warn{
+  border-color:rgba(255,180,70,.35);
+  background:rgba(255,180,70,.10);
+  color:#ffd59a;
+}
+
+/* ✅ ADDED: tiny meta tag */
+.meta-line{
+  margin-top:6px;
+  color:var(--muted);
+  font-size:.72rem;
+}
+.tag{
+  display:inline-flex;
+  align-items:center;
+  gap:6px;
+  padding:3px 8px;
+  border-radius:999px;
+  font-size:.68rem;
+  border:1px solid rgba(255,255,255,.12);
+  background:rgba(255,255,255,.04);
+}
+.tag.ok{
+  border-color:rgba(41,212,125,.35);
+  background:rgba(41,212,125,.10);
+  color:#9ff0c3;
+}
+.tag.wait{
+  border-color:rgba(255,180,70,.35);
+  background:rgba(255,180,70,.10);
+  color:#ffd59a;
+}
+</style>
+
+<div class="page-title">
+  <div>
+    <h1>Réservations</h1>
+    <p>Historique et gestion</p>
+  </div>
+</div>
+
+<input class="search"
+  placeholder="🔍 Rechercher par client ou véhicule…"
+  onkeyup="filterReservations(this.value)">
+
+<table class="table">
+  <thead>
+    <tr>
+      <th>Client</th>
+    <th>Numéro de télephone</th>
+
+      <th>Véhicule</th>
+      <th>Période</th>
+      <th>Prix</th>
+      <th>Statut</th>
+      <th>Action</th>
+    </tr>
+  </thead>
+
+  <tbody id="reservationTable">
+  {% for r in reservations %}
+    <tr data-search="{{ r.client.name }} {{ r.client.last_name }} {{ r.vehicle.make }} {{ r.vehicle.model }} {{ r.vehicle.registration_number }}">
+      <td>{{ r.client.name }} {{ r.client.last_name }}</td>
+            <td>{{ r.client.phone_number }}</td>
+
+      <td>
+        {{ r.vehicle.make }} {{ r.vehicle.model }}
+        <div class="meta-line">{{ r.vehicle.registration_number }}</div>
+      </td>
+      <td>
+        {{ r.start_date|date:"d/m/Y H:i" }}<br>
+        → {{ r.end_date|date:"d/m/Y H:i" }}
+      </td>
+      <td>{{ r.total_price }} MAD</td>
+
+      <td>
+        {# ✅ FIXED: handle status with spaces #}
+        {% if r.status == "active" %}
+          <span class="status active">active</span>
+        {% elif r.status == "annulée" %}
+          <span class="status annulée">annulée</span>
+        {% elif r.status == "terminée" %}
+          <span class="status terminée">terminée</span>
+        {% elif r.status == "en attente de confirmation" %}
+          <span class="status pending">en attente</span>
+        {% else %}
+          <span class="status">{{ r.status }}</span>
+        {% endif %}
+
+        {# ✅ ADDED: show confirmation + mileage state (active OR pending) #}
+        {% if r.status == "active" or r.status == "en attente de confirmation" or r.status == "terminée" %}
+          <div class="meta-line">
+            {% if r.confirmed %}
+              <span class="tag ok">✅ Confirmée</span>
+            {% else %}
+              <span class="tag wait">⏳ WhatsApp</span>
+            {% endif %}
+
+            {% if r.pickup_mileage %}
+              <span class="tag">📍 Départ: {{ r.pickup_mileage }} km</span>
+            {% endif %}
+
+            {% if r.return_mileage %}
+              <span class="tag">🏁 Retour: {{ r.return_mileage }} km</span>
+            {% endif %}
+          </div>
+        {% endif %}
+      </td>
+
+      <td>
+        {% if r.status == "active" or r.status == "en attente de confirmation" %}
+
+          <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+
+            {# ✅ Confirm only if pending #}
+            {% if r.status == "en attente de confirmation" %}
+              <form method="post" action="{% url 'confirm_reservation' r.id %}">
+                {% csrf_token %}
+                <button class="btn success" type="submit">✅ Confirmer</button>
+              </form>
+            {% endif %}
+
+            {# ✅ Pickup only if active & confirmed & no pickup yet #}
+            {% if r.status == "active" and r.confirmed and not r.pickup_mileage %}
+              <form method="post" action="{% url 'pickup_reservation' r.id %}" id="pickupForm{{ r.id }}">
+                {% csrf_token %}
+                <input type="hidden" name="pickup_mileage" id="pickupMileage{{ r.id }}">
+                <button class="btn warn" type="button" onclick="pickupPrompt({{ r.id }}, {{ r.vehicle.mileage|default:0 }})">
+                  📍 Pickup
+                </button>
+              </form>
+            {% endif %}
+
+            {# ✅ Close reservation (only after pickup, before return) #}
+            {% if r.status == "active" and r.pickup_mileage and not r.return_mileage %}
+              <form method="post" action="{% url 'close_reservation' r.id %}" id="closeForm{{ r.id }}">
+                {% csrf_token %}
+                <input type="hidden" name="return_mileage" id="returnMileage{{ r.id }}">
+                <button class="btn primary" type="button" onclick="returnPrompt({{ r.id }}, {{ r.pickup_mileage }})">
+                  🏁 Retour / Clôturer
+                </button>
+              </form>
+            {% endif %}
+
+            {# ✅ Cancel only BEFORE pickup #}
+            {% if not r.pickup_mileage and not r.return_mileage %}
+              <form method="post" action="{% url 'cancel_reservation' r.id %}">
+                {% csrf_token %}
+                <button class="btn danger" type="submit">Annuler</button>
+              </form>
+            {% endif %}
+
+          </div>
+
+        {% else %}
+          —
+        {% endif %}
+      </td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+
+<script>
+function filterReservations(q){
+  q = q.toLowerCase();
+  document.querySelectorAll("#reservationTable tr").forEach(row=>{
+    row.style.display =
+      row.dataset.search.toLowerCase().includes(q)
+      ? ""
+      : "none";
+  });
+}
+
+/* ✅ ADDED: simple prompts (no UI changes needed) */
+function pickupPrompt(resId, vehicleMileage){
+  const v = prompt("Kilométrage de départ (>= " + vehicleMileage + "):");
+  if(v === null) return;
+
+  const mileage = parseInt(v);
+  if(isNaN(mileage)){
+    alert("Kilométrage invalide.");
+    return;
+  }
+  if(mileage < vehicleMileage){
+    alert("Le kilométrage de départ ne peut pas être inférieur à celui du véhicule.");
+    return;
+  }
+
+  document.getElementById("pickupMileage" + resId).value = mileage;
+  document.getElementById("pickupForm" + resId).submit();
+}
+
+function returnPrompt(resId, pickupMileage){
+  const v = prompt("Kilométrage de retour (>= " + pickupMileage + "):");
+  if(v === null) return;
+
+  const mileage = parseInt(v);
+  if(isNaN(mileage)){
+    alert("Kilométrage invalide.");
+    return;
+  }
+  if(mileage < pickupMileage){
+    alert("Le kilométrage de retour ne peut pas être inférieur au kilométrage de départ.");
+    return;
+  }
+
+  document.getElementById("returnMileage" + resId).value = mileage;
+  document.getElementById("closeForm" + resId).submit();
+}
+</script>
+
+{% endblock %}
